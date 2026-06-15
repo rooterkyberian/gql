@@ -120,6 +120,11 @@ nitpick_ignore = [
     ('py:class', 'httpx.Client'),
     ('py:class', 'httpx.Headers'),
 
+    # httpx2: no intersphinx inventory available
+    ('py:class', 'httpx2.AsyncClient'),
+    ('py:class', 'httpx2.Client'),
+    ('py:class', 'httpx2.Headers'),
+
     # botocore: no sphinx docs
     ('py:class', 'botocore.auth.BaseSigner'),
     ('py:class', 'botocore.awsrequest.AWSRequest'),
@@ -128,5 +133,6 @@ nitpick_ignore = [
 
     # gql: ignore private classes
     ('py:class', 'gql.transport.httpx._HTTPXTransport'),
+    ('py:class', 'gql.transport.httpx2._HTTPX2Transport'),
     ('py:class', 'gql.client._CallableT'),
 ]

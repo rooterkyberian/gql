@@ -160,6 +160,7 @@ def get_parser(with_examples: bool = False) -> ArgumentParser:
             "auto",
             "aiohttp",
             "httpx",
+            "httpx2",
             "phoenix",
             "websockets",
             "aiohttp_websockets",
@@ -310,12 +311,17 @@ def autodetect_transport(url: URL) -> str:
 
                 transport_name = "httpx"
             except ModuleNotFoundError:
-                raise ModuleNotFoundError(
-                    "\n\nNo suitable dependencies has been found for an http(s) backend"
-                    " (aiohttp or httpx).\n\n"
-                    "Please check the install documentation at:\n"
-                    "https://gql.readthedocs.io/en/stable/intro.html#installation\n"
-                )
+                try:
+                    from gql.transport.httpx2 import HTTPX2AsyncTransport  # noqa: F401
+
+                    transport_name = "httpx2"
+                except ModuleNotFoundError:
+                    raise ModuleNotFoundError(
+                        "\n\nNo suitable dependencies has been found for an http(s)"
+                        " backend (aiohttp, httpx or httpx2).\n\n"
+                        "Please check the install documentation at:\n"
+                        "https://gql.readthedocs.io/en/stable/intro.html#installation\n"
+                    )
 
     return transport_name
 
@@ -353,6 +359,11 @@ def get_transport(args: Namespace) -> Optional[AsyncTransport]:
         from gql.transport.httpx import HTTPXAsyncTransport
 
         return HTTPXAsyncTransport(url=args.server, **transport_args)
+
+    elif transport_name == "httpx2":
+        from gql.transport.httpx2 import HTTPX2AsyncTransport
+
+        return HTTPX2AsyncTransport(url=args.server, **transport_args)
 
     elif transport_name == "phoenix":
         from gql.transport.phoenix_channel_websockets import (

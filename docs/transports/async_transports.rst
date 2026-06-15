@@ -11,6 +11,7 @@ Async transports are transports which are using an underlying async library. The
 
    aiohttp
    httpx_async
+   httpx2_async
    websockets
    aiohttp_websockets
    phoenix

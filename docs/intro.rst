@@ -55,6 +55,10 @@ The corresponding between extra dependencies required and the GQL classes is:
 |                     |                                                                  |
 |                     | :ref:`HTTPXAsyncTransport <httpx_async_transport>`               |
 +---------------------+------------------------------------------------------------------+
+| httpx2              | :ref:`HTTPX2Transport <httpx2_transport>`                        |
+|                     |                                                                  |
+|                     | :ref:`HTTPX2AsyncTransport <httpx2_async_transport>`             |
++---------------------+------------------------------------------------------------------+
 | botocore            | :ref:`AppSyncIAMAuthentication <appsync_iam_auth>`               |
 +---------------------+------------------------------------------------------------------+
 

@@ -18,7 +18,14 @@ from _pytest.fixtures import SubRequest
 
 from gql import Client
 
-all_transport_dependencies = ["aiohttp", "requests", "httpx", "websockets", "botocore"]
+all_transport_dependencies = [
+    "aiohttp",
+    "requests",
+    "httpx",
+    "httpx2",
+    "websockets",
+    "botocore",
+]
 
 
 PyPy = platform.python_implementation() == "PyPy"
@@ -128,6 +135,7 @@ for name in [
     "gql.transport.appsync",
     "gql.transport.common.base",
     "gql.transport.httpx",
+    "gql.transport.httpx2",
     "gql.transport.phoenix_channel_websockets",
     "gql.transport.requests",
     "gql.transport.websockets",

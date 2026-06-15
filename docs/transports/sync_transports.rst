@@ -11,3 +11,4 @@ They cannot be used asynchronously.
 
    requests
    httpx
+   httpx2

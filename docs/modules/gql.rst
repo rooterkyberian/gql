@@ -32,6 +32,7 @@ Sub-Packages
    transport_phoenix_channel_websockets
    transport_requests
    transport_httpx
+   transport_httpx2
    transport_websockets
    transport_websockets_protocol
    dsl

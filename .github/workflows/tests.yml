@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dependency: ["aiohttp", "requests", "httpx", "websockets"]
+        dependency: ["aiohttp", "requests", "httpx", "httpx2", "websockets"]
 
     steps:
       - uses: actions/checkout@v4
