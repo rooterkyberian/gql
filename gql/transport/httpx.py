@@ -14,7 +14,7 @@ from typing import (
     Union,
 )
 
-import httpx
+import httpx2
 from graphql import ExecutionResult
 
 from ..graphql_request import GraphQLRequest
@@ -35,23 +35,23 @@ log = logging.getLogger(__name__)
 class _HTTPXTransport:
     file_classes: Tuple[Type[Any], ...] = (io.IOBase,)
 
-    response_headers: Optional[httpx.Headers] = None
+    response_headers: Optional[httpx2.Headers] = None
 
     def __init__(
         self,
-        url: Union[str, httpx.URL],
+        url: Union[str, httpx2.URL],
         json_serialize: Callable = json.dumps,
         json_deserialize: Callable = json.loads,
         **kwargs: Any,
     ):
-        """Initialize the transport with the given httpx parameters.
+        """Initialize the transport with the given httpx2 parameters.
 
         :param url: The GraphQL server URL. Example: 'https://server.com:PORT/path'.
         :param json_serialize: Json serializer callable.
                 By default json.dumps() function.
         :param json_deserialize: Json deserializer callable.
                 By default json.loads() function.
-        :param kwargs: Extra args passed to the `httpx` client.
+        :param kwargs: Extra args passed to the `httpx2` client.
         """
         self.url = url
         self.json_serialize = json_serialize
@@ -83,7 +83,7 @@ class _HTTPXTransport:
         if log.isEnabledFor(logging.DEBUG):
             log.debug(">>> %s", self.json_serialize(payload))
 
-        # Pass post_args to httpx post method
+        # Pass post_args to httpx2 post method
         if extra_args:
             post_args.update(extra_args)
 
@@ -147,7 +147,7 @@ class _HTTPXTransport:
 
         return {"data": data, "files": file_streams}
 
-    def _get_json_result(self, response: httpx.Response) -> Any:
+    def _get_json_result(self, response: httpx2.Response) -> Any:
 
         # Saving latest response headers in the transport
         self.response_headers = response.headers
@@ -162,7 +162,7 @@ class _HTTPXTransport:
 
         return result
 
-    def _prepare_result(self, response: httpx.Response) -> ExecutionResult:
+    def _prepare_result(self, response: httpx2.Response) -> ExecutionResult:
 
         result = self._get_json_result(response)
 
@@ -178,7 +178,7 @@ class _HTTPXTransport:
     def _prepare_batch_result(
         self,
         reqs: List[GraphQLRequest],
-        response: httpx.Response,
+        response: httpx2.Response,
     ) -> List[ExecutionResult]:
 
         answers = self._get_json_result(response)
@@ -193,18 +193,18 @@ class _HTTPXTransport:
 
     @staticmethod
     def _raise_transport_server_error_if_status_more_than_400(
-        response: httpx.Response,
+        response: httpx2.Response,
     ) -> None:
         # If the status is >400,
         # then we need to raise a TransportServerError
         try:
             # Raise a HTTPStatusError if response status is 400 or higher
             response.raise_for_status()
-        except httpx.HTTPStatusError as e:
+        except httpx2.HTTPStatusError as e:
             raise TransportServerError(str(e), e.response.status_code) from e
 
     @classmethod
-    def _raise_response_error(cls, response: httpx.Response, reason: str) -> NoReturn:
+    def _raise_response_error(cls, response: httpx2.Response, reason: str) -> NoReturn:
         # We raise a TransportServerError if the status code is 400 or higher
         # We raise a TransportProtocolError in the other cases
 
@@ -219,10 +219,10 @@ class HTTPXTransport(Transport, _HTTPXTransport):
     """:ref:`Sync Transport <sync_transports>` used to execute GraphQL queries
     on remote servers.
 
-    The transport uses the httpx library to send HTTP POST requests.
+    The transport uses the httpx2 library to send HTTP POST requests.
     """
 
-    client: Optional[httpx.Client] = None
+    client: Optional[httpx2.Client] = None
 
     def connect(self):
         if self.client:
@@ -230,7 +230,7 @@ class HTTPXTransport(Transport, _HTTPXTransport):
 
         log.debug("Connecting transport")
 
-        self.client = httpx.Client(**self.kwargs)
+        self.client = httpx2.Client(**self.kwargs)
 
     def execute(
         self,
@@ -242,11 +242,11 @@ class HTTPXTransport(Transport, _HTTPXTransport):
         """Execute GraphQL query.
 
         Execute the provided request against the configured remote server. This
-        uses the httpx library to perform a HTTP POST request to the remote server.
+        uses the httpx2 library to perform a HTTP POST request to the remote server.
 
         :param request: GraphQL request as a
                         :class:`GraphQLRequest <gql.GraphQLRequest>` object.
-        :param extra_args: additional arguments to send to the httpx post method
+        :param extra_args: additional arguments to send to the httpx2 post method
         :param upload_files: Set to True if you want to put files in the variable values
         :return: The result of execution.
             `data` is the result of executing the query, `errors` is null
@@ -282,7 +282,7 @@ class HTTPXTransport(Transport, _HTTPXTransport):
         :code:`execute_batch` on a client or a session.
 
         :param reqs: GraphQL requests as a list of GraphQLRequest objects.
-        :param extra_args: additional arguments to send to the httpx post method
+        :param extra_args: additional arguments to send to the httpx2 post method
         :return: A list of results of execution.
             For every result `data` is the result of executing the query,
             `errors` is null if no errors occurred, and is a non-empty array
@@ -315,10 +315,10 @@ class HTTPXAsyncTransport(AsyncTransport, _HTTPXTransport):
     """:ref:`Async Transport <async_transports>` used to execute GraphQL queries
     on remote servers.
 
-    The transport uses the httpx library with anyio.
+    The transport uses the httpx2 library with anyio.
     """
 
-    client: Optional[httpx.AsyncClient] = None
+    client: Optional[httpx2.AsyncClient] = None
 
     async def connect(self):
         if self.client:
@@ -326,7 +326,7 @@ class HTTPXAsyncTransport(AsyncTransport, _HTTPXTransport):
 
         log.debug("Connecting transport")
 
-        self.client = httpx.AsyncClient(**self.kwargs)
+        self.client = httpx2.AsyncClient(**self.kwargs)
 
     async def execute(
         self,
@@ -338,12 +338,12 @@ class HTTPXAsyncTransport(AsyncTransport, _HTTPXTransport):
         """Execute GraphQL query.
 
         Execute the provided request against the configured remote server. This
-        uses the httpx library to perform a HTTP POST request asynchronously to the
+        uses the httpx2 library to perform a HTTP POST request asynchronously to the
         remote server.
 
         :param request: GraphQL request as a
                         :class:`GraphQLRequest <gql.GraphQLRequest>` object.
-        :param extra_args: additional arguments to send to the httpx post method
+        :param extra_args: additional arguments to send to the httpx2 post method
         :param upload_files: Set to True if you want to put files in the variable values
         :return: The result of execution.
             `data` is the result of executing the query, `errors` is null
@@ -379,7 +379,7 @@ class HTTPXAsyncTransport(AsyncTransport, _HTTPXTransport):
         :code:`execute_batch` on a client or a session.
 
         :param reqs: GraphQL requests as a list of GraphQLRequest objects.
-        :param extra_args: additional arguments to send to the httpx post method
+        :param extra_args: additional arguments to send to the httpx2 post method
         :return: A list of results of execution.
             For every result `data` is the result of executing the query,
             `errors` is null if no errors occurred, and is a non-empty array

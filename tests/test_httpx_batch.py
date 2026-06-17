@@ -9,6 +9,9 @@ from gql.transport.exceptions import (
     TransportQueryError,
 )
 
+# httpx2 requires Python >= 3.10; skip the whole module if not installed
+pytest.importorskip("httpx2")
+
 # Marking all tests in this file with the httpx marker
 pytestmark = pytest.mark.httpx
 
@@ -325,7 +328,7 @@ async def test_httpx_sync_batch_cannot_execute_if_not_connected(aiohttp_server):
 @pytest.mark.aiohttp
 @pytest.mark.asyncio
 async def test_httpx_async_batch_extra_args(aiohttp_server):
-    import httpx
+    import httpx2
     from aiohttp import web
 
     from gql.transport.httpx import HTTPXAsyncTransport
@@ -343,8 +346,8 @@ async def test_httpx_async_batch_extra_args(aiohttp_server):
 
     url = str(server.make_url("/"))
 
-    # passing extra arguments to httpx.AsyncClient
-    inner_transport = httpx.AsyncHTTPTransport(retries=2)
+    # passing extra arguments to httpx2.AsyncClient
+    inner_transport = httpx2.AsyncHTTPTransport(retries=2)
     transport = HTTPXAsyncTransport(url=url, max_redirects=2, transport=inner_transport)
 
     async with Client(transport=transport) as session:

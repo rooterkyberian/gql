@@ -19,6 +19,9 @@ from .conftest import (
     make_upload_handler,
 )
 
+# httpx2 requires Python >= 3.10; skip the whole module if not installed
+pytest.importorskip("httpx2")
+
 # Marking all tests in this file with the httpx marker
 pytestmark = pytest.mark.httpx
 
@@ -216,19 +219,22 @@ async def test_httpx_query_https_self_cert_fail(
 
         query = gql(query1_str)
 
-        expected_error = "certificate verify failed: self-signed certificate"
+        expected_errors = (
+            "certificate verify failed",
+            "certificate is not trusted",
+        )
 
         with pytest.raises(TransportConnectionFailed) as exc_info:
             with Client(transport=transport) as session:
                 session.execute(query)
 
-        assert expected_error in str(exc_info.value)
+        assert any(error in str(exc_info.value) for error in expected_errors)
 
         with pytest.raises(TransportConnectionFailed) as exc_info:
             with Client(transport=transport) as session:
                 session.execute_batch([query])
 
-        assert expected_error in str(exc_info.value)
+        assert any(error in str(exc_info.value) for error in expected_errors)
 
     await run_sync_test(server, test_code)
 

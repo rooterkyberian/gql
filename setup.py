@@ -50,7 +50,7 @@ install_requests_requires = [
 ]
 
 install_httpx_requires = [
-    "httpx>=0.27.0,<1",
+    "httpx2>=2.4.0,<3; python_version>='3.10'",
 ]
 
 install_websockets_requires = [

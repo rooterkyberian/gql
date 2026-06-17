@@ -7,6 +7,9 @@ import pytest
 from gql import Client, gql
 from gql.transport.exceptions import TransportQueryError
 
+# httpx2 requires Python >= 3.10; skip the whole module if not installed
+pytest.importorskip("httpx2")
+
 
 @pytest.mark.httpx
 @pytest.mark.online

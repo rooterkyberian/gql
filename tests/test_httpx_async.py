@@ -21,6 +21,9 @@ from .conftest import (
     make_upload_handler,
 )
 
+# httpx2 requires Python >= 3.10; skip the whole module if not installed
+pytest.importorskip("httpx2")
+
 query1_str = """
     query getContinents {
       continents {
@@ -436,7 +439,7 @@ async def test_httpx_cannot_execute_if_not_connected(aiohttp_server):
 @pytest.mark.aiohttp
 @pytest.mark.asyncio
 async def test_httpx_extra_args(aiohttp_server):
-    import httpx
+    import httpx2
     from aiohttp import web
 
     from gql.transport.httpx import HTTPXAsyncTransport
@@ -450,8 +453,8 @@ async def test_httpx_extra_args(aiohttp_server):
 
     url = str(server.make_url("/"))
 
-    # passing extra arguments to httpx.AsyncClient
-    inner_transport = httpx.AsyncHTTPTransport(retries=2)
+    # passing extra arguments to httpx2.AsyncClient
+    inner_transport = httpx2.AsyncHTTPTransport(retries=2)
     transport = HTTPXAsyncTransport(url=url, max_redirects=2, transport=inner_transport)
 
     async with Client(transport=transport) as session:
@@ -1179,19 +1182,22 @@ async def test_httpx_query_https_self_cert_fail(ssl_aiohttp_server, verify_https
 
     query = gql(query1_str)
 
-    expected_error = "certificate verify failed: self-signed certificate"
+    expected_errors = (
+        "certificate verify failed",
+        "certificate is not trusted",
+    )
 
     with pytest.raises(TransportConnectionFailed) as exc_info:
         async with Client(transport=transport) as session:
             await session.execute(query)
 
-    assert expected_error in str(exc_info.value)
+    assert any(error in str(exc_info.value) for error in expected_errors)
 
     with pytest.raises(TransportConnectionFailed) as exc_info:
         async with Client(transport=transport) as session:
             await session.execute_batch([query])
 
-    assert expected_error in str(exc_info.value)
+    assert any(error in str(exc_info.value) for error in expected_errors)
 
 
 @pytest.mark.aiohttp
